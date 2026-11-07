@@ -12,7 +12,7 @@ const AUTH_HINT = "Authentication required. Set ROBINHOOD_CHAIN_API_KEY (or MADE
 export const rhcAlphaWalletsAction: Action = {
   name: "GET_RHC_ALPHA_WALLETS",
   description:
-    "Rank Robinhood Chain trader wallets by realized on-chain performance (smart-money discovery). net_eth is realized net flow (sell − buy); win_rate is the share of tokens taken out profitably; likely_bot flags arb/MM fleets. Filter by classification (human/bot/smart_money), identity (known_kol/unknown), memecoin_share, and more. PRO+.",
+    "Rank Robinhood Chain trader wallets by observed ETH flow and win-rate heuristics. net_eth is sell minus buy flow, not FIFO trading profit or current holdings value; win_rate is a token rollup heuristic. likely_bot flags arb/MM fleets. Filter by classification (human/bot/smart_money), identity (known_kol/unknown), memecoin_share, and more. PRO+.",
   similes: [
     "robinhood chain alpha wallets",
     "rhc smart money",

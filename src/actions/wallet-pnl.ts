@@ -19,7 +19,7 @@ const eth = (n: number | null | undefined, dp = 3) => (n == null ? "?" : `${Numb
 export const rhcWalletPnlAction: Action = {
   name: "GET_RHC_WALLET_PNL",
   description:
-    "Full FIFO cost-basis PnL for one Robinhood Chain wallet over 90 days — realized vs unrealized, a daily curve, every closed position with ROI and hold time, and open positions marked to market. Amounts are ETH. Same FIFO implementation as the Solana PnL endpoint, so the two chains compare directly. PRO+.",
+    "Trading profit from observed Robinhood Chain wallet trades over 90 days: known-cost sales, trade-derived open positions, and a daily curve in ETH. Open positions are not verified balances; use the positions endpoint for on-chain holdings. PRO+.",
   similes: [
     "robinhood chain wallet pnl",
     "rhc wallet profit and loss",
@@ -67,13 +67,14 @@ export const rhcWalletPnlAction: Action = {
 
     const lines = [
       `Robinhood Chain PnL for ${address.slice(0, 10)}… over ${d.window_days}d`,
-      `Total ${eth(s.total_pnl_eth)} — realized ${eth(s.realized_eth)}, unrealized ${eth(s.unrealized_eth)}`,
+      `Trade-derived PnL ${eth(s.total_pnl_eth)} — known-cost sales ${eth(s.realized_eth)}, open trade positions ${eth(s.unrealized_eth)}`,
       `${s.wins}W / ${s.losses}L across ${s.total_tokens_traded} tokens · ${s.closed_positions_count} closed, ${s.open_positions_count} open`,
       `Max drawdown ${eth(s.max_drawdown_eth)}${s.median_hold_minutes != null ? ` · median hold ${s.median_hold_minutes}m` : ""}`,
     ];
     if (top.length) lines.push("Best closed positions:", ...top);
     // The FIFO window is the single most misread thing on this endpoint.
     lines.push(`Cost basis observable from ${d.notes.cost_basis_observable_from} — buys before that date are invisible, so an old position can read as a sell with no matching buy.`);
+    lines.push("Open trade positions are not verified holdings. Use the wallet positions endpoint for current on-chain balances and known-cost value still held.");
     if (d.notes.partial) lines.push(`Note: partial data — ${d.notes.partial_reason}`);
 
     callback?.({ text: lines.join("\n"), content: toContent(d) });

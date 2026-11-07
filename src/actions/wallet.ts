@@ -73,7 +73,7 @@ export const rhcWalletAction: Action = {
 
     const lines = [
       `Robinhood Chain wallet ${address.slice(0, 10)}…${tags.length ? ` — ${tags.join(", ")}` : ""}`,
-      `Total PnL ${eth(s.total_pnl_eth)} (realized ${eth(s.realized_pnl_eth)}, unrealized ${eth(s.unrealized_pnl_eth)})`,
+      `Trade-derived PnL ${eth(s.total_pnl_eth)} (known-cost sales ${eth(s.realized_pnl_eth)}, open trade positions ${eth(s.unrealized_pnl_eth)})`,
       `${s.total_trades} trades over ${s.window_days}d · ${s.unique_tokens} tokens · ${s.open_positions} open · win rate ${pct(d.derived.win_rate)}`,
     ];
     // Disclose the attribution gap rather than letting a low count read as inactivity.

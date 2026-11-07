@@ -120,7 +120,7 @@ export interface RhcLpStreamEvent {
   liquidity: string | null; amount0: string | null; amount1: string | null;
   tick_lower: number | null; tick_upper: number | null; liquidity_delta: string | null;
   in_range: boolean | null; active_liquidity_delta: string | null; active_share: number | null;
-  active_share_reason: "pool_created" | "not_concentrated" | "pool_state_unknown" | "no_active_liquidity" | null;
+  active_share_reason: "pool_created" | "not_concentrated" | "pool_state_unknown" | "active_liquidity_unknown" | "no_active_liquidity" | null;
   share_of_reserves: number | null; material: boolean | null;
   block_number: number | null; block_time: string | null; tx_hash: string; log_index: number | null;
 }
@@ -416,6 +416,8 @@ export interface RhcLpEvent {
   in_range?: boolean | null;
   active_liquidity_delta?: string | null;
   active_share?: number | null;
+  /** Why active_share is null (rhc/054); null = active_share present. */
+  active_share_reason?: "pool_created" | "not_concentrated" | "pool_state_unknown" | "active_liquidity_unknown" | "no_active_liquidity" | null;
   share_of_reserves?: number | null;
   /** true = a removal of ≥ 25 % of reserves / active liquidity. */
   material?: boolean | null;
@@ -1104,6 +1106,8 @@ export interface RhcWalletPnlResponse {
   chain: "robinhood";
   address: string;
   window_days: number;
+  completeness?: "complete" | "incomplete";
+  incomplete_reasons?: Array<"proceeds_unattributed" | "unknown_consideration" | "missing_cost_basis">;
   summary: {
     realized_eth: number;
     unrealized_eth: number;
@@ -1130,7 +1134,7 @@ export interface RhcWalletPnlResponse {
     pnl_eth: number;
     roi_pct: number | null;
     hold_minutes: number | null;
-    result: "win" | "loss" | "breakeven";
+    result: "win" | "loss" | "breakeven" | "unknown";
   }[];
   open_positions: RhcOpenPosition[];
   notes: {
@@ -1802,7 +1806,7 @@ export class RobinhoodChainClient {
   }
 
   /**
-   * Top traders of one token, ranked by REALIZED ETH flow (sell − buy), with
+   * Top traders of one token, ranked by observed ETH flow (sell − buy), with
    * wallet reputation, dump-cluster membership and early-buyer rank.
    * `net_eth` is NOT PnL — it ignores a trader's remaining bag, so a wallet that
    * bought and still holds ranks last (PRO+). GET /rhc/tokens/{address}/top-traders
@@ -2052,7 +2056,7 @@ export class RobinhoodChainClient {
 
   // ── Alpha wallets ──
 
-  /** Smart-money wallet ranking by realized on-chain performance (PRO+). GET /rhc/alpha-wallets */
+  /** Wallet ranking by observed ETH flow and win-rate heuristics, not FIFO profit (PRO+). GET /rhc/alpha-wallets */
   getAlphaWallets(params?: {
     classification?: "all" | "human" | "bot" | "smart_money";
     identity?: "all" | "known_kol" | "unknown";
@@ -2090,17 +2094,18 @@ export class RobinhoodChainClient {
   }
 
   /**
-   * Full FIFO cost-basis PnL over 90 days — realized/unrealized split, daily
-   * curve, closed positions with ROI and hold time, open positions marked to
-   * market. Same FIFO implementation as Solana's, so the chains compare
-   * directly. PRO+. GET /rhc/wallet/{address}/pnl
+   * Trading profit from observed wallet trades over 90 days. Sales use FIFO
+   * purchase costs, as on Solana. Unrealized values are trade-derived open
+   * positions, not verified current balances; use getWalletPositions for the
+   * on-chain check. PRO+. GET /rhc/wallet/{address}/pnl
    */
   getWalletPnl(address: string) {
     return this.restRequest<RhcWalletPnlResponse>("GET", `/rhc/wallet/${encodeURIComponent(address)}/pnl`);
   }
 
   /**
-   * Only what the wallet still holds, marked to the current price. Check
+   * Open trade positions with current on-chain balance checks. Read
+   * `holding_status` and `current_onchain_balance` for what remains held. Check
    * `liquidity_basis` before sizing an exit — `v4_virtual_ceiling` is a
    * bonding-curve ceiling, not withdrawable TVL. PRO+.
    * GET /rhc/wallet/{address}/positions
