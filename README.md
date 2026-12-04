@@ -102,6 +102,12 @@ Gives your ElizaOS agent access to MadeOnSol's Robinhood Chain intelligence API.
 | `GET_RHC_DEPLOYER_ALERTS` | `GET /rhc/deployer-hunter/alerts` | BASIC+ |
 | `GET_RHC_RECENT_BONDS` | `GET /rhc/deployer-hunter/recent-bonds` | BASIC+ |
 | `GET_RHC_ALPHA_WALLETS` | `GET /rhc/alpha-wallets` | PRO+ |
+| `GET_RHC_WALLET` | `GET /rhc/wallet/{address}` | PRO+ |
+| `GET_RHC_WALLET_PNL` | `GET /rhc/wallet/{address}/pnl` | PRO+ |
+| `GET_RHC_WALLET_POSITIONS` | `GET /rhc/wallet/{address}/positions` | PRO+ |
+| `GET_RHC_WALLET_TRADES` | `GET /rhc/wallet/{address}/trades` | PRO+ |
+| `MANAGE_RHC_WALLET_TRACKER` | `GET\|POST /rhc/wallet-tracker/watchlist`, `PATCH\|DELETE /rhc/wallet-tracker/watchlist/{address}` | PRO+ |
+| `GET_RHC_WALLET_TRACKER_FEED` | `GET /rhc/wallet-tracker/trades`, `GET /rhc/wallet-tracker/summary` | PRO+ |
 
 ### Rule engine
 
@@ -275,7 +281,7 @@ Robinhood Chain is an Arbitrum Orbit L2 (chain id 4663). Two things follow from 
 
 | Tier | Price | Requests/day |
 |------|-------|--------------|
-| BASIC (free) | $0 | 200 |
+| BASIC (free) | €0 | 200 |
 | PRO | €43/mo (€430/yr) ≈ $49 | 10,000 |
 | ULTRA | €131/mo (€1310/yr) ≈ $149 | 100,000 |
 | BUSINESS | €400/mo (€4000/yr) ≈ $449 | 500,000 |
