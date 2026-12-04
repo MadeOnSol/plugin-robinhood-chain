@@ -1203,7 +1203,7 @@ export interface RhcWalletTradesResponse {
 
 // ── Wallet tracker (watchlist) ──
 //
-// Quotas are PER CHAIN: PRO 50 / ULTRA 100 / BUSINESS 500 RHC wallets,
+// Quotas are PER CHAIN: PRO 50 / ULTRA 250 / BUSINESS 1,000 RHC wallets,
 // independent of the Solana watchlist. Addresses are lowercased on write to
 // match `rhc_trades.trader_eoa`.
 
@@ -2128,7 +2128,7 @@ export class RobinhoodChainClient {
 
   // ── Wallet tracker / watchlist (PRO+) ──
   //
-  // Quotas are PER CHAIN — PRO 50 / ULTRA 100 / BUSINESS 500 RHC wallets,
+  // Quotas are PER CHAIN — PRO 50 / ULTRA 250 / BUSINESS 1,000 RHC wallets,
   // independent of the Solana watchlist.
 
   /** Your RHC watchlist, with count/limit/remaining. PRO+. GET /rhc/wallet-tracker/watchlist */
