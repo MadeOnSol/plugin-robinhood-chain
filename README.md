@@ -102,6 +102,12 @@ Gives your ElizaOS agent access to MadeOnSol's Robinhood Chain intelligence API.
 | `GET_RHC_DEPLOYER_ALERTS` | `GET /rhc/deployer-hunter/alerts` | BASIC+ |
 | `GET_RHC_RECENT_BONDS` | `GET /rhc/deployer-hunter/recent-bonds` | BASIC+ |
 | `GET_RHC_ALPHA_WALLETS` | `GET /rhc/alpha-wallets` | PRO+ |
+| `GET_RHC_WALLET` | `GET /rhc/wallet/{address}` | PRO+ |
+| `GET_RHC_WALLET_PNL` | `GET /rhc/wallet/{address}/pnl` | PRO+ |
+| `GET_RHC_WALLET_POSITIONS` | `GET /rhc/wallet/{address}/positions` | PRO+ |
+| `GET_RHC_WALLET_TRADES` | `GET /rhc/wallet/{address}/trades` | PRO+ |
+| `MANAGE_RHC_WALLET_TRACKER` | `GET\|POST /rhc/wallet-tracker/watchlist`, `PATCH\|DELETE /rhc/wallet-tracker/watchlist/{address}` | PRO+ |
+| `GET_RHC_WALLET_TRACKER_FEED` | `GET /rhc/wallet-tracker/trades`, `GET /rhc/wallet-tracker/summary` | PRO+ |
 
 ### Rule engine
 
