@@ -24,7 +24,7 @@ function extractLabel(text: string): string | undefined {
 export const rhcWalletTrackerAction: Action = {
   name: "MANAGE_RHC_WALLET_TRACKER",
   description:
-    "List, add, remove or relabel wallets on your Robinhood Chain watchlist. Quotas are PER CHAIN — PRO 50 / ULTRA 100 / BUSINESS 500 RHC wallets, independent of the Solana watchlist. Adding and removing WRITE to your account. PRO+.",
+    "List, add, remove or relabel wallets on your Robinhood Chain watchlist. Quotas are PER CHAIN — PRO 50 / ULTRA 250 / BUSINESS 1,000 RHC wallets, independent of the Solana watchlist. Adding and removing WRITE to your account. PRO+.",
   similes: [
     "robinhood chain watchlist",
     "track this rhc wallet",

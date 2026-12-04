@@ -279,12 +279,12 @@ Robinhood Chain is an Arbitrum Orbit L2 (chain id 4663). Two things follow from 
 
 ## Tiers
 
-| Tier | Price | Requests/day |
-|------|-------|--------------|
-| BASIC (free) | €0 | 200 |
-| PRO | €43/mo (€430/yr) ≈ $49 | 10,000 |
-| ULTRA | €131/mo (€1310/yr) ≈ $149 | 100,000 |
-| BUSINESS | €400/mo (€4000/yr) ≈ $449 | 500,000 |
+| Tier | Price | Requests/day | Requests/min |
+|------|-------|--------------|--------------|
+| BASIC (free) | $0 | 200 | 60 |
+| PRO | €43/mo (€430/yr) ≈ $49 | 10,000 | 300 |
+| ULTRA | €131/mo (€1310/yr) ≈ $149 | 100,000 | 1,200 |
+| BUSINESS | €400/mo (€4000/yr) ≈ $456 | 500,000 | 3,000 |
 
 Robinhood Chain coverage is bundled into every tier at no extra cost. BASIC endpoints work with any valid key; `GET /rhc/trades`, `GET /rhc/tokens`, `GET /rhc/tokens/{address}/candles`, `GET /rhc/tokens/{address}/kol-consensus`, `GET /rhc/deployer-hunter/{address}/history`, `GET /rhc/alpha-wallets`, and the whole rule engine except first touches (copy-trade rules + signals, price alerts + events, coordination alerts) require PRO+. First-touch subscriptions require ULTRA+. Rule-engine quotas — how many rules, and how many source wallets per copy-trade rule — scale with tier and are counted **per chain**. ULTRA also unlocks the deepest read fields (the full bundle cohort with wallet identity, the KOL-consensus `buyers`/`exited` lists, `first_kol.evm_address` on first-touches, and the full 500-alert page on the deployer alert feed — BASIC/PRO cap at 50). Get a key at [madeonsol.com/pricing](https://madeonsol.com/pricing).
 
