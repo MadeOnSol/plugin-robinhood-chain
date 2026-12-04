@@ -161,6 +161,77 @@ export interface RhcCandleUpdateEvent {
   close_mc_usd: number | null; volume_usd: number | null; trades: number | null;
   final: false; as_of: string | null; source: "rhc-dex-stream:open_candle";
 }
+/** One side of the measured tax; `null` tax = not measured, never 0. Raw amounts are uint256 strings. */
+export interface RhcTaxSide {
+  /** measured = a reconciling simulated swap; declared = the rate the token declares on chain (never proves what a trader pays; a declared 0 is not a measured 0). */
+  status: "measured" | "declared" | "unknown" | "not_assessed";
+  tax_bps: number | null;
+  /** simulated (swap simulation) | declared_onchain (read from the token contract) | null (no route ran). */
+  basis: "simulated" | "declared_onchain" | null;
+  /** The declared on-chain rate when one was read (today Flap tokens), with the contract, helper and block of the read. */
+  declared: { tax_bps: number; contract: string; helper: string | null; block: number } | null;
+  /** Simulation vs declaration differ by more than 50 bps: both kept, side unknown, tax_bps null. */
+  conflict: { simulated_tax_bps: number; declared_tax_bps: number } | null;
+  amount_in_raw: string | null;
+  amount_received_raw: string | null;
+  /** Native ETH in wei from the same simulated swap: sell = received, buy = paid. */
+  estimated_weth_raw: string | null;
+  /**
+   * Fee the route took outside the token's tax (today only a uniswap-v4 hook), bps of the side's base.
+   * 0 = the trace proves the hook took nothing; null = no such fee on this route (v2, v3, pons-v2,
+   * hookless v4) or not measured. Pool LP fees are never route fees.
+   */
+  route_fee_bps: number | null;
+  /** Who took route_fee_bps (the hook address in full); null when no hook is on the route. */
+  route_fee_source: { kind: "uniswap_v4_hook" | "launchpad_fee"; address: string } | null;
+  reason: string | null;
+  /**
+   * Optional: "synthetic_fresh_wallet" when this side is `measured` from a swap simulated by a fresh
+   * synthetic wallet; absent for declared (e.g. Flap), unknown and not_assessed sides. The outcome holds
+   * for the tested wallet, route, amount and block: a fresh test wallet cannot see owner-set per-wallet
+   * blocks, allow/deny lists, holding-time, launch-age or volume limits, or later rate changes.
+   */
+  wallet_scope?: "synthetic_fresh_wallet";
+}
+
+/** Buy/sell tax on the token's own venue (uniswap-v2 / v3 / v4 / pons-v2) at one block; present only when the server enables it. Not part of today's `score` (risk v2 scores it). */
+export interface RhcTokenTaxes {
+  /** measured = both sides measured; declared = both sides carry a value, at least one declared; unknown = a side has none. */
+  status: "measured" | "declared" | "unknown" | "not_assessed";
+  buy_tax_bps: number | null;
+  /** 10000 = a sell delivers nothing to the pair. */
+  sell_tax_bps: number | null;
+  venue: string | null;
+  pool: string | null;
+  block: number | null;
+  method: "eth_simulateV1_router_swap" | "onchain_declaration";
+  buy: RhcTaxSide;
+  sell: RhcTaxSide;
+  reason: string | null;
+}
+
+/** GET /rhc/tokens/{address}/risk (main fields; the full shape is in robinhood-chain-x402's RhcTokenRiskResponse). */
+export interface RhcTokenRiskResponse {
+  chain: "robinhood";
+  token_address: string;
+  checked_at: string;
+  liquidity: { primary_pool: string | null; dex: string | null; lp_custody: "burned" | "locked" | "at_risk" | "unknown"; lp_burned_pct: number | null; last_removed_at: string | null; [k: string]: unknown };
+  /**
+   * simulation may carry `wallet_scope: "synthetic_fresh_wallet"` when the sell ran from a fresh synthetic wallet:
+   * the outcome holds for the tested wallet, route, amount and block; a fresh test wallet cannot see owner-set
+   * per-wallet blocks, allow/deny lists, holding-time, launch-age or volume limits, or later rate changes.
+   */
+  sellability: { sellable: "yes" | "no" | "unknown"; reason: string | null; simulation?: (Record<string, unknown> & { wallet_scope?: "synthetic_fresh_wallet" }) | null };
+  flags: string[];
+  /** 0-100, higher is better. Today: 100 minus fixed points per contract/sellability flag (risk v2 widens it). */
+  score: number | null;
+  buy_tax_bps?: number | null;
+  sell_tax_bps?: number | null;
+  taxes?: RhcTokenTaxes;
+  assessment: { status: "complete" | "incomplete"; unknown_inputs: string[]; not_assessed: string[]; explanations: Record<string, string> };
+  [k: string]: unknown;
+}
+
 export interface RhcRiskVerdict {
   score: number | null; sellable: boolean | null; sellable_reason: string | null; proxy_kind: string | null;
   upgradeable: boolean | null; owner_model: string | null; can_mint: boolean | null; can_pause: boolean | null;
@@ -1862,10 +1933,17 @@ export class RobinhoodChainClient {
    * mint/freeze authority and only ~2% of RHC tokens expose an owner function, so
    * an absent flag is the norm, not a safety signal. The load-bearing field is
    * `sellability.sellable`, simulated at head and never cached (PRO+).
+   * Today `score` covers contract capabilities and sellability only (holders,
+   * bots, taxes and depth do not move it yet); risk v2 makes it the full safety
+   * score (higher is better, colour, alerts). Buy/sell tax arrives as
+   * `taxes` + `buy_tax_bps` / `sell_tax_bps` once the server enables it (absent
+   * = not measured, null = unknown, never 0). `band`, `top10_pct`,
+   * `deployer_pct`, `transfer_fee_bps`, `bot_dominated` are not on this response yet: use
+   * getTokenHolders (`concentration.*`, nested) and getTokenBuyerQuality.
    * GET /rhc/tokens/{address}/risk
    */
   getTokenRisk(address: string) {
-    return this.restRequest<unknown>("GET", `/rhc/tokens/${encodeURIComponent(address)}/risk`);
+    return this.restRequest<RhcTokenRiskResponse>("GET", `/rhc/tokens/${encodeURIComponent(address)}/risk`);
   }
 
   /**

@@ -13,7 +13,7 @@ const EVM_RE = /\b(0x[0-9a-fA-F]{40})\b/;
 export const rhcBuyerQualityAction: Action = {
   name: "GET_RHC_BUYER_QUALITY",
   description:
-    "Get a 0–100 early-buyer quality read on a Robinhood Chain token's first-20 distinct buyer cohort: win-rate, KOL presence, bot-domination and bundle-buyer legs, plus the informational dump-cluster ensemble (dump_cluster_count). Returns score, confidence, signal, and a breakdown. BASIC+.",
+    "Get a 0–100 early-buyer quality read on a Robinhood Chain token's first-20 distinct buyer cohort: win-rate, KOL presence, bot-domination and bundle-buyer legs, plus the informational dump-cluster ensemble (dump_cluster_count). Returns score, confidence, signal, and a breakdown. bot_dominated covers the launch cohort only (more than half of the first 20 buyers carry a wallet-level bot label): wash or volume bots that start later or trade from fresh wallets are not detected, so it is never proof that a token is not botted. BASIC+.",
   similes: [
     "robinhood chain buyer quality",
     "rhc early buyer score",
